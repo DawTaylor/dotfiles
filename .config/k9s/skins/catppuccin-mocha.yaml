@@ -1,0 +1,109 @@
+# Catppuccin Mocha — https://catppuccin.com/palette
+#
+# rosewater #f5e0dc  flamingo #f2cdcd  pink     #f5c2e7  mauve    #cba6f7
+# red       #f38ba8  maroon   #eba0ac  peach    #fab387  yellow   #f9e2af
+# green     #a6e3a1  teal     #94e2d5  sky      #89dceb  sapphire #74c7ec
+# blue      #89b4fa  lavender #b4befe  text     #cdd6f4  subtext1 #bac2de
+# subtext0  #a6adc8  overlay2 #9399b2  overlay1 #7f849c  overlay0 #6c7086
+# surface2  #585b70  surface1 #45475a  surface0 #313244  base     #1e1e2e
+# mantle    #181825  crust    #11111b
+k9s:
+  body:
+    fgColor: "#cdd6f4"        # text
+    bgColor: "#1e1e2e"        # base
+    logoColor: "#cba6f7"      # mauve
+  prompt:
+    fgColor: "#cdd6f4"        # text
+    bgColor: "#181825"        # mantle
+    suggestColor: "#89b4fa"   # blue
+  help:
+    fgColor: "#cdd6f4"        # text
+    bgColor: "#1e1e2e"        # base
+    sectionColor: "#a6e3a1"   # green
+    keyColor: "#89b4fa"       # blue
+    numKeyColor: "#eba0ac"    # maroon
+  frame:
+    title:
+      fgColor: "#94e2d5"        # teal
+      bgColor: "#1e1e2e"        # base
+      highlightColor: "#f5c2e7" # pink
+      counterColor: "#f9e2af"   # yellow
+      filterColor: "#a6e3a1"    # green
+    border:
+      fgColor: "#cba6f7"        # mauve
+      focusColor: "#b4befe"     # lavender
+    menu:
+      fgColor: "#cdd6f4"        # text
+      keyColor: "#89b4fa"       # blue
+      numKeyColor: "#eba0ac"    # maroon
+    crumbs:
+      fgColor: "#1e1e2e"        # base
+      bgColor: "#eba0ac"        # maroon
+      activeColor: "#f2cdcd"    # flamingo
+    status:
+      newColor: "#89b4fa"       # blue
+      modifyColor: "#b4befe"    # lavender
+      addColor: "#a6e3a1"       # green
+      pendingColor: "#fab387"   # peach
+      errorColor: "#f38ba8"     # red
+      highlightColor: "#89dceb" # sky
+      killColor: "#cba6f7"      # mauve
+      completedColor: "#6c7086" # overlay0
+  info:
+    fgColor: "#fab387"          # peach
+    sectionColor: "#cdd6f4"     # text
+  views:
+    table:
+      fgColor: "#cdd6f4"        # text
+      bgColor: "#1e1e2e"        # base
+      cursorFgColor: "#1e1e2e"  # base
+      cursorBgColor: "#cba6f7"  # mauve
+      markColor: "#f5e0dc"      # rosewater
+      header:
+        fgColor: "#f9e2af"      # yellow
+        bgColor: "#1e1e2e"      # base
+        sorterColor: "#89dceb"  # sky
+    xray:
+      fgColor: "#cdd6f4"        # text
+      bgColor: "#1e1e2e"        # base
+      cursorColor: "#45475a"    # surface1
+      cursorTextColor: "#cdd6f4" # text
+      graphicColor: "#f5c2e7"   # pink
+    charts:
+      bgColor: "#1e1e2e"        # base
+      chartBgColor: "#1e1e2e"   # base
+      dialBgColor: "#1e1e2e"    # base
+      defaultDialColors:
+        - "#a6e3a1"             # green
+        - "#f38ba8"             # red
+      defaultChartColors:
+        - "#a6e3a1"             # green
+        - "#f38ba8"             # red
+      resourceColors:
+        cpu:
+          - "#cba6f7"           # mauve
+          - "#89b4fa"           # blue
+        mem:
+          - "#f9e2af"           # yellow
+          - "#fab387"           # peach
+    yaml:
+      keyColor: "#89b4fa"       # blue
+      valueColor: "#cdd6f4"     # text
+      colonColor: "#a6adc8"     # subtext0
+    logs:
+      fgColor: "#cdd6f4"        # text
+      bgColor: "#1e1e2e"        # base
+      indicator:
+        fgColor: "#b4befe"      # lavender
+        bgColor: "#1e1e2e"      # base
+        toggleOnColor: "#a6e3a1"  # green
+        toggleOffColor: "#a6adc8" # subtext0
+  dialog:
+    fgColor: "#f9e2af"          # yellow
+    bgColor: "#9399b2"          # overlay2
+    buttonFgColor: "#1e1e2e"    # base
+    buttonBgColor: "#7f849c"    # overlay1
+    buttonFocusFgColor: "#1e1e2e" # base
+    buttonFocusBgColor: "#f5c2e7" # pink
+    labelFgColor: "#f5e0dc"     # rosewater
+    fieldFgColor: "#cdd6f4"     # text

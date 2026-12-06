@@ -1,0 +1,31 @@
+# Custom column layouts. Columns listed here replace the defaults, in order.
+# Suffixes: |W = only in wide mode (ctrl-w), |H = hidden, |R = right aligned.
+views:
+  v1/pods:
+    columns:
+      - NAMESPACE
+      - NAME
+      - VS
+      - PF
+      - READY
+      - STATUS
+      - RESTARTS
+      - LAST RESTART|W
+      - CPU
+      - CPU/RL|W
+      - "%CPU/R"
+      - "%CPU/L"
+      - MEM
+      - MEM/RL|W
+      - "%MEM/R"
+      - "%MEM/L"
+      - GPU/RL|W
+      - AGE
+      - IP
+      - NODE
+      - SERVICE-ACCOUNT|W
+      - NOMINATED NODE|W
+      - READINESS GATES|W
+      - QOS|W
+      - LABELS|W
+      - VALID|W

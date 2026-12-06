@@ -6,6 +6,7 @@ if [[ -o interactive ]]; then
 
    export KUBECONFIG=~/.kube/homelab.yaml
    export TALOSCONFIG=~/.talos/homelab.yaml
+   export K9S_CONFIG_DIR="$HOME/.config/k9s"
    # Source functions file if it exists
    [[ -f "$HOME/.zsh_functions" ]] && source "$HOME/.zsh_functions"
    # Set oh-my-zsh folder
