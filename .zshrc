@@ -4,7 +4,7 @@ export NVM_DIR="$HOME/.nvm"
 # Source these on interactive shell only so AI agents would not pick these up.
 if [[ -o interactive ]]; then
 
-   export KUBECONFIG=~/.kube/homelab.yaml
+   export KUBECONFIG=~/.kube/config
    export TALOSCONFIG=~/.talos/homelab.yaml
    export K9S_CONFIG_DIR="$HOME/.config/k9s"
    # Source functions file if it exists

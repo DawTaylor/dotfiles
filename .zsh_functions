@@ -16,7 +16,8 @@ git-remote-to-ssh() {
 # Pulls the homelab talosconfig out of 1Password (it's the client cert/key
 # that authenticates to the Talos API, so it can't be re-derived from the
 # cluster itself) and then regenerates kubeconfig fresh from the cluster,
-# so kubeconfig never goes stale in storage.
+# so kubeconfig never goes stale in storage. It merges into $KUBECONFIG so
+# other contexts (e.g. GKE) are kept.
 talos-homelab-config() {
    emulate -L zsh
    setopt err_return pipefail
@@ -28,9 +29,87 @@ talos-homelab-config() {
    op document get "homelab-talosconfig" --out-file "$TALOSCONFIG" --force
    chmod 600 -- "$TALOSCONFIG"
 
-   talosctl --talosconfig "$TALOSCONFIG" kubeconfig "$KUBECONFIG" --force --merge=false
+   talosctl --talosconfig "$TALOSCONFIG" kubeconfig "$KUBECONFIG" --force --merge
    chmod 600 -- "$KUBECONFIG"
 
    print -P "%F{green}talosconfig%f -> $TALOSCONFIG"
    print -P "%F{green}kubeconfig%f  -> $KUBECONFIG"
 }
+
+# devbox: atalhos pro pod devbox do homelab (homelab/devbox, runbook em
+# docs/docs/devbox/runbook.md). `repo` é o nome em ~/src no pod; owner/repo
+# clona (via devbox-rc) se ainda não estiver lá.
+#
+#   devbox [--attach] [janela]   tmux "claude", na janela do repo (remote-control)
+#                                ou cc-<repo>
+#   devbox --claude repo [args]  Claude Code interativo no repo, numa janela
+#                                tmux persistente (cc-<repo>); reanexa se já existe
+#   devbox --shell [repo]        zsh no repo (sem tmux)
+#   devbox --add owner/repo      clona + remote-control, lembrado no boot
+#   devbox --rm repo             para o remote-control e esquece (não apaga ~/src)
+#   devbox --ls                  remote-controls + repos em ~/src
+#   devbox --sync                puxa dotfiles (skills, commands) e settings
+#   devbox --logs | --restart    logs do pod / rollout restart
+#
+# Cada attach é uma sessão tmux agrupada própria: janela escolhida aqui não
+# muda a de quem mais estiver anexado, e some ao destacar (Ctrl-b d).
+devbox() {
+   emulate -L zsh
+   local -a k=(kubectl --context "${DEVBOX_CONTEXT:-admin@homelab}" -n devbox)
+   local verb=--attach
+   [[ $1 == -* ]] && { verb=$1; shift }
+   local spec=${1:-} name=${${1:-}#*/}
+   (( $# )) && shift
+
+   # Anexa numa sessão agrupada à "claude", já na janela $1 (se existir).
+   local attach='
+     w=$1
+     tmux has-session -t claude 2>/dev/null || { echo "devbox: sessão tmux claude não existe (reinicie o pod)"; exit 1; }
+     if [ -n "$w" ] && tmux list-windows -t claude -F "#W" | grep -qxF "$w"; then
+       exec tmux new-session -t claude -s "mac-$$" \; set-option destroy-unattached on \; select-window -t "$w"
+     fi
+     [ -z "$w" ] || { echo "devbox: sem janela $w (devbox --add owner/repo ou --claude $w)"; sleep 2; }
+     exec tmux new-session -t claude -s "mac-$$" \; set-option destroy-unattached on'
+
+   case $verb in
+      -a|--attach)
+         "${k[@]}" exec -it deploy/devbox -- bash -lc "$attach" _ "$name"
+         ;;
+      -c|--claude)
+         [[ -n $spec ]] || { print -u2 "uso: devbox --claude repo [args do claude]"; return 1 }
+         "${k[@]}" exec -it deploy/devbox -- bash -lc '
+           spec=$1 name=$2 attach=$3; shift 3
+           dir=$HOME/src/$name win=cc-$name
+           [ -d "$dir/.git" ] || devbox-rc "$spec" || exit 1
+           tmux list-windows -t claude -F "#W" 2>/dev/null | grep -qxF "$win" \
+             || tmux new-window -d -t claude -n "$win" -c "$dir" claude "$@" || exit 1
+           exec bash -c "$attach" _ "$win"' _ "$spec" "$name" "$attach" "$@"
+         ;;
+      -s|--shell)
+         "${k[@]}" exec -it deploy/devbox -- bash -lc 'cd "$HOME/src/$1" 2>/dev/null || cd; exec zsh -l' _ "$name"
+         ;;
+      --add)
+         [[ $spec == */* ]] || { print -u2 "uso: devbox --add owner/repo"; return 1 }
+         "${k[@]}" exec deploy/devbox -- devbox-rc "$spec"
+         ;;
+      --rm)
+         [[ -n $spec ]] || { print -u2 "uso: devbox --rm repo"; return 1 }
+         "${k[@]}" exec deploy/devbox -- devbox-rc --rm "$name"
+         ;;
+      -l|--ls)
+         "${k[@]}" exec deploy/devbox -- bash -lc 'devbox-rc; echo; echo "~/src:"; ls "$HOME/src"'
+         ;;
+      --sync)    "${k[@]}" exec deploy/devbox -- devbox-sync ;;
+      --logs)    "${k[@]}" logs deploy/devbox --tail=${spec:-100} ;;
+      --restart) "${k[@]}" rollout restart deploy/devbox && "${k[@]}" rollout status deploy/devbox ;;
+      -h|--help) sed -n '/^# devbox: atalhos/,/^devbox() {/p' "$HOME/.zsh_functions" 2>/dev/null | sed '$d; s/^# \{0,1\}//' ;;
+      *) print -u2 "devbox: verbo desconhecido $verb (devbox --help)"; return 1 ;;
+   esac
+}
+
+_devbox() {
+   _arguments '1:verbo ou repo:(--attach --claude --shell --add --rm --ls --sync --logs --restart --help)' '*::repo:'
+}
+# .zsh_functions é carregado antes do compinit: registra no primeiro prompt.
+_devbox_compdef() { compdef _devbox devbox; add-zsh-hook -d precmd _devbox_compdef }
+autoload -Uz add-zsh-hook && add-zsh-hook precmd _devbox_compdef
