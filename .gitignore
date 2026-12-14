@@ -8,3 +8,4 @@
 .config/k9s/screen-dumps
 .config/k9s/benchmarks
 .config/k9s/*.log
+.claude/skills/.trash
